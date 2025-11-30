@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVibe - Event Video Editing & Reels</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-cyan: #00D9FF;
+            --primary-purple: #8B3DFF;
+            --primary-pink: #FF1493;
+            --dark-bg: #0a0e27;
+            --card-bg: #1a1f3a;
+            --text-light: #ffffff;
+            --text-muted: #b0b0c0;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1f3a 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: rgba(10, 14, 39, 0.95);
+            border-bottom: 1px solid rgba(0, 217, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple), var(--primary-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .menu-icon {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .menu-icon span {
+            width: 100%;
+            height: 2px;
+            background: var(--primary-cyan);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-icon.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .menu-icon.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-icon.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 70px;
+            right: 0;
+            background: var(--card-bg);
+            width: 250px;
+            padding: 2rem;
+            box-shadow: -2px 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 999;
+        }
+
+        .mobile-menu.active {
+            display: block;
+        }
+
+        .mobile-menu a {
+            display: block;
+            padding: 0.8rem 0;
+            color: var(--text-light);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .mobile-menu a:hover {
+            color: var(--primary-cyan);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(139, 61, 255, 0.1));
+            border-radius: 15px;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple), var(--primary-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple));
+            color: var(--dark-bg);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            border-color: var(--primary-cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.1);
+        }
+
+        .service-card h3 {
+            color: var(--primary-cyan);
+            margin-bottom: 1rem;
+        }
+
+        .service-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .auth-container {
+            max-width: 450px;
+            margin: 3rem auto;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .auth-container h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary-cyan);
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.2);
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        .form-group select {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(139, 61, 255, 0.1));
+            color: var(--text-light);
+        }
+
+        .form-group select option {
+            background: var(--card-bg);
+            color: var(--text-light);
+        }
+
+        .form-group select:hover {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.15), rgba(139, 61, 255, 0.15));
+            border-color: var(--primary-cyan);
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #4285F4, #34A853);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .google-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 133, 244, 0.4);
+        }
+
+        .booking-form {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-summary {
+            background: rgba(0, 217, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .booking-summary h3 {
+            color: var(--primary-cyan);
+            margin-bottom: 1rem;
+        }
+
+        .booking-summary p {
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            background: rgba(0, 217, 255, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .logout-btn {
+            background: var(--primary-pink);
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #ff0080;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .success-message h3 {
+            color: var(--success);
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            background: rgba(10, 14, 39, 0.95);
+            border-top: 1px solid rgba(0, 217, 255, 0.1);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+            color: var(--primary-cyan);
+            margin-bottom: 1rem;
+        }
+
+        .footer-section a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary-cyan);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(0, 217, 255, 0.1);
+            padding-top: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">🎬 CineVibe</div>
+        <button class="menu-icon" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('booking')">Book Event</a>
+        <a id="authMenuLink" onclick="showPage('signin')">Sign In</a>
+        <a id="logoutLink" style="display:none;" onclick="logout()">Logout</a>
+    </div>
+
+    <div class="container">
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Welcome to CineVibe</h1>
+                <p>Professional Event Video Editing & Instant Reels</p>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="showPage('booking')">Book Event</button>
+                    <button class="btn btn-secondary" onclick="showPage('signin')">Sign In</button>
+                </div>
+            </div>
+
+            <h2 style="text-align: center; margin-bottom: 2rem;">Our Services</h2>
+            <div class="services">
+                <div class="service-card">
+                    <h3>🎞️ Basic Package</h3>
+                    <p><strong>Instant Reels Only</strong></p>
+                    <p>Get quick 30-60 second video clips from your event</p>
+                    <p style="color: var(--primary-pink); font-size: 1.2rem; margin-top: 1rem;">Custom Quote</p>
+                </div>
+                <div class="service-card">
+                    <h3>⭐ Standard Package</h3>
+                    <p><strong>Reels + Highlights</strong></p>
+                    <p>Instant reels plus event highlights package</p>
+                    <p style="color: var(--primary-pink); font-size: 1.2rem; margin-top: 1rem;">Custom Quote</p>
+                </div>
+                <div class="service-card">
+                    <h3>👑 Premium Package</h3>
+                    <p><strong>Full Feature Edit</strong></p>
+                    <p>Complete video production with all editing features</p>
+                    <p style="color: var(--primary-pink); font-size: 1.2rem; margin-top: 1rem;">Custom Quote</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="signin" class="page">
+            <div class="auth-container">
+                <h2>Sign In</h2>
+                <button class="google-btn" onclick="googleSignIn()">🔐 Sign In with Google</button>
+                <div style="text-align: center; color: var(--text-muted); margin: 1rem 0;">OR</div>
+                <form onsubmit="emailSignIn(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signinEmail" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signinPassword" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+                </form>
+                <p style="text-align: center; color: var(--text-muted); margin-top: 1rem;">
+                    Don't have an account? <a onclick="showPage('signup')" style="color: var(--primary-cyan); cursor: pointer;">Sign Up</a>
+                </p>
+            </div>
+        </div>
+
+        <div id="signup" class="page">
+            <div class="auth-container">
+                <h2>Sign Up</h2>
+                <button class="google-btn" onclick="googleSignIn()">🔐 Sign Up with Google</button>
+                <div style="text-align: center; color: var(--text-muted); margin: 1rem 0;">OR</div>
+                <form onsubmit="emailSignUp(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="signupName" required placeholder="Your Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signupEmail" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="signupPhone" required placeholder="+91 XXXXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
+                </form>
+                <p style="text-align: center; color: var(--text-muted); margin-top: 1rem;">
+                    Already have an account? <a onclick="showPage('signin')" style="color: var(--primary-cyan); cursor: pointer;">Sign In</a>
+                </p>
+            </div>
+        </div>
+
+        <div id="booking" class="page">
+            <div id="userSection" style="display:none;">
+                <div class="user-info">
+                    <p><strong>Logged in as:</strong> <span id="userNameDisplay"></span></p>
+                    <button class="btn logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div id="bookingContent" style="display:none;">
+                <div class="booking-form">
+                    <h2>Book Your Event</h2>
+                    <form onsubmit="submitBooking(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="bookingName" required placeholder="Your Name">
+                            </div>
+                            <div class="form-group">
+                                <label>WhatsApp Number *</label>
+                                <input type="tel" id="bookingPhone" required placeholder="+91 XXXXXXXXXX">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Event Date *</label>
+                                <input type="date" id="bookingDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Event Time *</label>
+                                <input type="time" id="bookingTime" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Event Type *</label>
+                                <select id="bookingEventType" required onchange="updateBookingSummary()">
+                                    <option value="">Select Event Type</option>
+                                    <option value="Wedding">Wedding</option>
+                                    <option value="Birthday">Birthday</option>
+                                    <option value="Corporate">Corporate</option>
+                                    <option value="Product Launch">Product Launch</option>
+                                    <option value="Concert">Concert</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Venue / Location *</label>
+                                <input type="text" id="bookingVenue" required placeholder="Event Location" onchange="updateBookingSummary()" oninput="updateBookingSummary()">
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Service Package *</label>
+                                <select id="bookingPackage" required onchange="updateBookingSummary()">
+                                    <option value="">Select Package</option>
+                                    <option value="Basic - Reels Only">Basic - Reels Only (Custom Quote)</option>
+                                    <option value="Standard - Reels + Highlights">Standard - Reels + Highlights (Custom Quote)</option>
+                                    <option value="Premium - Full Feature Edit">Premium - Full Feature Edit (Custom Quote)</option>
+                                    <option value="Custom - Quote Required">Custom - Request a Quote</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="booking-summary">
+                            <h3>Booking Summary</h3>
+                            <p><strong>Name:</strong> <span id="summaryName">-</span></p>
+                            <p><strong>Phone:</strong> <span id="summaryPhone">-</span></p>
+                            <p><strong>Date:</strong> <span id="summaryDate">-</span></p>
+                            <p><strong>Time:</strong> <span id="summaryTime">-</span></p>
+                            <p><strong>Event Type:</strong> <span id="summaryEventType">-</span></p>
+                            <p><strong>Venue:</strong> <span id="summaryVenue">-</span></p>
+                            <p><strong>Package:</strong> <span id="summaryPackage">-</span></p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Confirm Booking</button>
+                    </form>
+                </div>
+
+                <div id="successMessage" style="display:none;">
+                    <div class="success-message">
+                        <h3>Booking Submitted Successfully!</h3>
+                        <p>Your booking request has been submitted.</p>
+                        <p>Our team will contact you soon via WhatsApp to confirm your booking.</p>
+                        <p style="margin-top: 1rem; color: var(--primary-cyan);">Admin Contact: <strong>+91 6380031643</strong></p>
+                        <button class="btn btn-primary" onclick="resetBookingForm()" style="margin-top: 1rem;">Book Another Event</button>
+                        <button class="btn btn-secondary" onclick="showPage('home')" style="margin-top: 0.5rem;">Back to Home</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="notLoggedIn" style="display:none; text-align: center; padding: 3rem;">
+                <p style="font-size: 1.1rem; margin-bottom: 2rem; color: var(--text-muted);">Please sign in to book an event</p>
+                <button class="btn btn-primary" onclick="showPage('signin')">Sign In</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About CineVibe</h4>
+                <a onclick="showPage('home')">Home</a>
+                <a onclick="showPage('home')">Services</a>
+                <a onclick="showPage('home')">Pricing</a>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a onclick="showPage('booking')">Book Event</a>
+                <a onclick="showPage('signin')">Sign In</a>
+                <a onclick="showPage('signup')">Sign Up</a>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <a href="tel:+916380031643">+91 6380031643</a>
+                <a href="mailto:info@cinevibe.com">info@cinevibe.com</a>
+                <a href="https://wa.me/916380031643" target="_blank">WhatsApp</a>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+                <a href="#">Twitter</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 CineVibe. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentUser = null;
+
+        // Check if user is logged in on page load
+        window.addEventListener('load', function() {
+            const savedUser = localStorage.getItem('cinevibe_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateAuthUI();
+            }
+            checkBookingPageAccess();
+        });
+
+        // Menu toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.getElementById('mobileMenu').classList.toggle('active');
+        });
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageName).classList.add('active');
+            document.getElementById('menuToggle').classList.remove('active');
+            document.getElementById('mobileMenu').classList.remove('active');
+
+            if (pageName === 'booking') {
+                checkBookingPageAccess();
+            }
+        }
+
+        function googleSignIn() {
+            const name = prompt('Enter your name:');
+            const email = prompt('Enter your email:');
+
+            if (name && email) {
+                currentUser = {
+                    name: name,
+                    email: email,
+                    loginMethod: 'google'
+                };
+                localStorage.setItem('cinevibe_user', JSON.stringify(currentUser));
+                updateAuthUI();
+                showPage('booking');
+            }
+        }
+
+        function emailSignIn(e) {
+            e.preventDefault();
+            const email = document.getElementById('signinEmail').value;
+            const password = document.getElementById('signinPassword').value;
+
+            if (email && password) {
+                currentUser = {
+                    name: email.split('@')[0],
+                    email: email,
+                    loginMethod: 'email'
+                };
+                localStorage.setItem('cinevibe_user', JSON.stringify(currentUser));
+                updateAuthUI();
+                showPage('booking');
+                document.querySelector('#signin form').reset();
+            }
+        }
+
+        function emailSignUp(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const phone = document.getElementById('signupPhone').value;
+
+            if (name && email && phone) {
+                currentUser = {
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    loginMethod: 'email'
+                };
+                localStorage.setItem('cinevibe_user', JSON.stringify(currentUser));
+                updateAuthUI();
+                showPage('booking');
+                document.querySelector('#signup form').reset();
+            }
+        }
+
+        function updateAuthUI() {
+            if (currentUser) {
+                document.getElementById('userNameDisplay').textContent = currentUser.name;
+                document.getElementById('authMenuLink').textContent = 'Account';
+                document.getElementById('logoutLink').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('cinevibe_user');
+            document.getElementById('authMenuLink').textContent = 'Sign In';
+            document.getElementById('logoutLink').style.display = 'none';
+            showPage('home');
+        }
+
+        function checkBookingPageAccess() {
+            if (currentUser) {
+                document.getElementById('userSection').style.display = 'block';
+                document.getElementById('bookingContent').style.display = 'block';
+                document.getElementById('notLoggedIn').style.display = 'none';
+                document.getElementById('bookingName').value = currentUser.name || '';
+            } else {
+                document.getElementById('userSection').style.display = 'none';
+                document.getElementById('bookingContent').style.display = 'none';
+                document.getElementById('notLoggedIn').style.display = 'block';
+            }
+        }
+
+        function updateBookingSummary() {
+            document.getElementById('summaryName').textContent = document.getElementById('bookingName').value || '-';
+            document.getElementById('summaryPhone').textContent = document.getElementById('bookingPhone').value || '-';
+            document.getElementById('summaryDate').textContent = document.getElementById('bookingDate').value || '-';
+            document.getElementById('summaryTime').textContent = document.getElementById('bookingTime').value || '-';
+            document.getElementById('summaryEventType').textContent = document.getElementById('bookingEventType').value || '-';
+            document.getElementById('summaryVenue').textContent = document.getElementById('bookingVenue').value || '-';
+            document.getElementById('summaryPackage').textContent = document.getElementById('bookingPackage').value || '-';
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+
+            const bookingData = {
+                name: document.getElementById('bookingName').value,
+                phone: document.getElementById('bookingPhone').value,
+                date: document.getElementById('bookingDate').value,
+                time: document.getElementById('bookingTime').value,
+                eventType: document.getElementById('bookingEventType').value,
+                venue: document.getElementById('bookingVenue').value,
+                package: document.getElementById('bookingPackage').value,
+                timestamp: new Date().toLocaleString()
+            };
+
+            // Save booking to localStorage
+            let bookings = JSON.parse(localStorage.getItem('cinevibe_bookings')) || [];
+            bookings.push(bookingData);
+            localStorage.setItem('cinevibe_bookings', JSON.stringify(bookings));
+
+            // Send WhatsApp message
+            const whatsappMessage = `New Booking Request:\n\nName: ${bookingData.name}\nPhone: ${bookingData.phone}\nDate: ${bookingData.date}\nTime: ${bookingData.time}\nEvent Type: ${bookingData.eventType}\nVenue: ${bookingData.venue}\nPackage: ${bookingData.package}`;
+            const whatsappURL = `https://wa.me/916380031643?text=${encodeURIComponent(whatsappMessage)}`;
+
+            console.log('[v0] Booking submitted:', bookingData);
+
+            // Show success message
+            document.querySelector('#booking form').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+
+            // Optional: Open WhatsApp in new tab
+            setTimeout(() => {
+                window.open(whatsappURL, '_blank');
+            }, 500);
+        }
+
+        function resetBookingForm() {
+            document.querySelector('#booking form').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+            document.querySelector('#booking form').reset();
+        }
+
+        // Update booking summary when form inputs change
+        document.addEventListener('change', updateBookingSummary);
+        document.addEventListener('input', updateBookingSummary);
+    </script>
+</body>
+</html>
